@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>漂流瓶日记 - 修复版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #87CEEB, #1E90FF);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #0066cc;
+        }
+
+        .time-display {
+            font-size: 1.2rem;
+            color: #444;
+        }
+
+        .ocean-scene {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            min-height: 500px;
+        }
+
+        .big-bottle {
+            width: 150px;
+            height: 220px;
+            background: rgba(173, 216, 230, 0.7);
+            border-radius: 40% 40% 60% 60%;
+            position: relative;
+            cursor: pointer;
+            margin-bottom: 40px;
+            transition: transform 0.3s;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .big-bottle:hover {
+            transform: scale(1.05);
+        }
+
+        .big-bottle::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 30px;
+            background: rgba(210, 210, 210, 0.8);
+            border-radius: 40% 40% 0 0;
+        }
+
+        .bottle-message {
+            font-size: 1.5rem;
+            color: #0066cc;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .small-bottles {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .small-bottle {
+            width: 60px;
+            height: 90px;
+            background: rgba(173, 216, 230, 0.6);
+            border-radius: 30% 30% 50% 50%;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .small-bottle:hover {
+            transform: translateY(-5px);
+        }
+
+        .small-bottle::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 15px;
+            background: rgba(210, 210, 210, 0.7);
+            border-radius: 40% 40% 0 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid #87CEEB;
+            border-radius: 10px;
+            font-size: 1rem;
+            resize: none;
+        }
+
+        button {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+            display: block;
+            margin: 0 auto;
+        }
+
+        button:hover {
+            background: #0055aa;
+        }
+
+        .diary-entry {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .diary-date {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .secret-input {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 120px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .funny-characters {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .character {
+            width: 40px;
+            height: 60px;
+            position: relative;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        .character:nth-child(1) { animation-delay: 0s; }
+        .character:nth-child(2) { animation-delay: 0.5s; }
+        .character:nth-child(3) { animation-delay: 1s; }
+        .character:nth-child(4) { animation-delay: 1.5s; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .waves {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" fill="%230055AA"/><path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".5" fill="%230055AA"/><path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" fill="%230055AA"/></svg>') repeat-x;
+            animation: wave 10s linear infinite;
+        }
+
+        @keyframes wave {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 1200px; }
+        }
+
+        /* 新添加的搞怪小人样式 */
+        .stick-figure {
+            position: absolute;
+            z-index: 5;
+            animation: bounce 3s infinite ease-in-out;
+        }
+
+        .stick-head {
+            width: 20px;
+            height: 20px;
+            background-color: currentColor;
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        .stick-eye {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background-color: white;
+            border-radius: 50%;
+            top: 6px;
+        }
+
+        .stick-eye.left {
+            left: 5px;
+        }
+
+        .stick-eye.right {
+            right: 5px;
+        }
+
+        .stick-mouth {
+            position: absolute;
+            width: 8px;
+            height: 2px;
+            background-color: white;
+            border-radius: 1px;
+            bottom: 5px;
+            left: 6px;
+        }
+
+        .stick-body {
+            width: 2px;
+            height: 30px;
+            background-color: currentColor;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .stick-arm {
+            position: absolute;
+            width: 2px;
+            height: 15px;
+            background-color: currentColor;
+            top: 0;
+        }
+
+        .stick-arm.left {
+            left: -5px;
+            transform: rotate(-30deg);
+        }
+
+        .stick-arm.right {
+            right: -5px;
+            transform: rotate(30deg);
+        }
+
+        .stick-leg {
+            position: absolute;
+            width: 2px;
+            height: 20px;
+            background-color: currentColor;
+            bottom: -20px;
+        }
+
+        .stick-leg.left {
+            left: 0;
+            transform: rotate(-10deg);
+        }
+
+        .stick-leg.right {
+            right: 0;
+            transform: rotate(10deg);
+        }
+
+        /* 眨眼动画 */
+        @keyframes blink {
+            0%, 96%, 100% { height: 4px; }
+            98% { height: 1px; }
+        }
+
+        .blinking {
+            animation: blink 5s infinite;
+        }
+
+        /* 新的动画效果 */
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .swaying {
+            animation: sway 7s infinite ease-in-out;
+            transform-origin: top center;
+        }
+
+        @keyframes dance {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            25% { transform: translateY(-10px) rotate(-5deg); }
+            50% { transform: translateY(0) rotate(0); }
+            75% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .dancing {
+            animation: dance 4s infinite ease-in-out;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .big-bottle {
+                width: 120px;
+                height: 180px;
+            }
+            
+            .small-bottle {
+                width: 50px;
+                height: 75px;
+            }
+            
+            .character {
+                transform: scale(0.8);
+            }
+            
+            .stick-figure {
+                transform: scale(0.8);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="greeting">早上好, 旅行者</h1>
+            <div class="time-display" id="time-display">2023年10月25日 10:30:45</div>
+        </header>
+        
+        <div class="ocean-scene">
+            <div class="big-bottle" id="big-bottle">
+                <div class="bottle-message">点击写日记</div>
+            </div>
+            
+            <div class="small-bottles">
+                <div class="small-bottle" data-id="1"></div>
+                <div class="small-bottle" data-id="2"></div>
+                <div class="small-bottle" data-id="3"></div>
+                <div class="small-bottle" data-id="4"></div>
+                <div class="small-bottle" data-id="5"></div>
+            </div>
+            
+            <div class="funny-characters">
+                <div class="character" style="background: url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 60\"><circle cx=\"20\" cy=\"15\" r=\"10\" fill=\"%23FF6B6B\"/><rect x=\"10\" y=\"25\" width=\"20\" height=\"20\" fill=\"%234ECDC4\"/><rect x=\"5\" y=\"45\" width=\"10\" height=\"15\" fill=\"%234ECDC4\"/><rect x=\"25\" y=\"45\" width=\"10\" height=\"15\" fill=\"%234ECDC4\"/></svg>') no-repeat;"></div>
+                <div class="character" style="background: url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 60\"><circle cx=\"20\" cy=\"15\" r=\"10\" fill=\"%23FFE66D\"/><rect x=\"10\" y=\"25\" width=\"20\" height=\"20\" fill=\"%23FF9A8B\"/><rect x=\"5\" y=\"45\" width=\"10\" height=\"15\" fill=\"%23FF9A8B\"/><rect x=\"25\" y=\"45\" width=\"10\" height=\"15\" fill=\"%23FF9A8B\"/></svg>') no-repeat;"></div>
+                <div class="character" style="background: url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 60\"><circle cx=\"20\" cy=\"15\" r=\"10\" fill=\"%2373FFDA\"/><rect x=\"10\" y=\"25\" width=\"20\" height=\"20\" fill=\"%23A594F9\"/><rect x=\"5\" y=\"45\" width=\"10\" height=\"15\" fill=\"%23A594F9\"/><rect x=\"25\" y=\"45\" width=\"10\" height=\"15\" fill=\"%23A594F9\"/></svg>') no-repeat;"></div>
+                <div class="character" style="background: url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 60\"><circle cx=\"20\" cy=\"15\" r=\"10\" fill=\"%23FD95FF\"/><rect x=\"10\" y=\"25\" width=\"20\" height=\"20\" fill=\"%2367E1F1\"/><rect x=\"5\" y=\"45\" width=\"10\" height=\"15\" fill=\"%2367E1F1\"/><rect x=\"25\" y=\"45\" width=\"10\" height=\"15\" fill=\"%2367E1F1\"/></svg>') no-repeat;"></div>
+            </div>
+            
+            <div class="waves"></div>
+        </div>
+        
+        <input type="text" class="secret-input" id="secret-input" placeholder="输入密码">
+    </div>
+    
+    <!-- 写日记模态框 -->
+    <div class="modal" id="write-modal">
+        <div class="modal-content">
+            <h2>写下你的心情</h2>
+            <textarea id="diary-content" placeholder="今天发生了什么..."></textarea>
+            <button id="release-btn">放生漂流瓶</button>
+        </div>
+    </div>
+    
+    <!-- 读日记模态框 -->
+    <div class="modal" id="read-modal">
+        <div class="modal-content">
+            <h2>曾经的回忆</h2>
+            <div class="diary-date" id="diary-date">2023年10月20日</div>
+            <div class="diary-entry" id="diary-entry">这是一条示例日记内容，点击小瓶子时会显示随机日记。</div>
+            <button id="close-read-btn">关闭</button>
+        </div>
+    </div>
+    
+    <!-- 所有日记模态框 -->
+    <div class="modal" id="all-diaries-modal">
+        <div class="modal-content">
+            <h2>所有日记记录</h2>
+            <div id="all-diaries-list"></div>
+            <button id="close-all-btn">返回</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const greetingElement = document.getElementById('greeting');
+            const timeDisplayElement = document.getElementById('time-display');
+            const bigBottle = document.getElementById('big-bottle');
+            const smallBottles = document.querySelectorAll('.small-bottle');
+            const writeModal = document.getElementById('write-modal');
+            const readModal = document.getElementById('read-modal');
+            const allDiariesModal = document.getElementById('all-diaries-modal');
+            const diaryContent = document.getElementById('diary-content');
+            const releaseBtn = document.getElementById('release-btn');
+            const diaryEntry = document.getElementById('diary-entry');
+            const diaryDate = document.getElementById('diary-date');
+            const closeReadBtn = document.getElementById('close-read-btn');
+            const closeAllBtn = document.getElementById('close-all-btn');
+            const secretInput = document.getElementById('secret-input');
+            const allDiariesList = document.getElementById('all-diaries-list');
+            
+            // 用户名称（可以自定义）
+            let userName = "monis";
+            
+                     
+            // 更新问候语和时间
+            function updateTime() {
+                const now = new Date();
+                const hours = now.getHours();
+                
+                // 设置问候语
+                let greeting = "晚上好";
+                if (hours < 12) {
+                    greeting = "早上好";
+                } else if (hours < 18) {
+                    greeting = "下午好";
+                }
+                
+                greetingElement.textContent = `${greeting}, ${userName}`;
+                
+                // 设置时间显示
+                timeDisplayElement.textContent = now.toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            }
+            
+            // 初始化时间显示
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            // 大瓶子点击事件 - 写日记
+            bigBottle.addEventListener('click', function() {
+                writeModal.style.display = 'flex';
+            });
+            
+            // 放生漂流瓶
+            releaseBtn.addEventListener('click', function() {
+                const content = diaryContent.value.trim();
+                if (content) {
+                    const now = new Date();
+                    const dateStr = now.toLocaleDateString('zh-CN');
+                    
+                    // 添加到日记列表
+                    diaryEntries.unshift({
+                        content: content,
+                        date: dateStr
+                    });
+                    
+                    // 清空输入框
+                    diaryContent.value = '';
+                    
+                    // 隐藏模态框
+                    writeModal.style.display = 'none';
+                    
+                    // 播放放生动画
+                    playReleaseAnimation();
+                } else {
+                    alert('请先写点东西再放生漂流瓶！');
+                }
+            });
+            
+            // 放生动画
+            function playReleaseAnimation() {
+                bigBottle.style.transition = 'all 1s ease-in';
+                bigBottle.style.transform = 'scale(0)';
+                bigBottle.style.opacity = '0';
+                
+                setTimeout(() => {
+                    bigBottle.style.transition = '';
+                    bigBottle.style.transform = '';
+                    bigBottle.style.opacity = '';
+                }, 1000);
+            }
+            
+            // 小瓶子点击事件 - 读日记
+            smallBottles.forEach(bottle => {
+                bottle.addEventListener('click', function() {
+                    // 随机选择一篇日记
+                    const randomIndex = Math.floor(Math.random() * diaryEntries.length);
+                    const entry = diaryEntries[randomIndex];
+                    
+                    // 显示日记
+                    diaryDate.textContent = entry.date;
+                    diaryEntry.textContent = entry.content;
+                    
+                    // 显示模态框
+                    readModal.style.display = 'flex';
+                });
+            });
+            
+            // 关闭读日记模态框
+            closeReadBtn.addEventListener('click', function() {
+                readModal.style.display = 'none';
+            });
+            
+            // 秘密输入框事件
+            secretInput.addEventListener('input', function() {
+                if (secretInput.value === '2778') {
+                    // 显示所有日记
+                    showAllDiaries();
+                    secretInput.value = '';
+                }
+            });
+            
+            // 显示所有日记
+            function showAllDiaries() {
+                allDiariesList.innerHTML = '';
+                
+                diaryEntries.forEach(entry => {
+                    const diaryElement = document.createElement('div');
+                    diaryElement.className = 'diary-entry';
+                    diaryElement.innerHTML = `
+                        <div class="diary-date">${entry.date}</div>
+                        <div>${entry.content}</div>
+                    `;
+                    allDiariesList.appendChild(diaryElement);
+                });
+                
+                allDiariesModal.style.display = 'flex';
+            }
+            
+            // 关闭所有日记模态框
+            closeAllBtn.addEventListener('click', function() {
+                allDiariesModal.style.display = 'none';
+            });
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(event) {
+                if (event.target === writeModal) {
+                    writeModal.style.display = 'none';
+                }
+                if (event.target === readModal) {
+                    readModal.style.display = 'none';
+                }
+                if (event.target === allDiariesModal) {
+                    allDiariesModal.style.display = 'none';
+                }
+            });
+            
+            // 创建搞怪小人函数
+            function createStickFigures() {
+                const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFE66D', '#FF9A8B', '#9AECDB'];
+                const container = document.querySelector('.ocean-scene');
+                
+                // 创建多个小人
+                for (let i = 0; i < 8; i++) {
+                    const stickFigure = document.createElement('div');
+                    stickFigure.className = 'stick-figure';
+                    
+                    // 随机位置
+                    const left = Math.random() * 90 + 5; // 5% 到 95%
+                    const bottom = Math.random() * 30 + 10; // 10% 到 40%
+                    stickFigure.style.left = `${left}%`;
+                    stickFigure.style.bottom = `${bottom}%`;
+                    
+                    // 随机颜色
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    stickFigure.style.color = color;
+                    
+                    // 随机动画延迟
+                    const animationDelay = Math.random() * 5;
+                    stickFigure.style.animationDelay = `${animationDelay}s`;
+                    
+                    // 创建小人的各个部分
+                    stickFigure.innerHTML = `
+                        <div class="stick-head">
+                            <div class="stick-eye left blinking"></div>
+                            <div class="stick-eye right blinking"></div>
+                            <div class="stick-mouth"></div>
+                        </div>
+                        <div class="stick-body">
+                            <div class="stick-arm left swaying"></div>
+                            <div class="stick-arm right swaying"></div>
+                            <div class="stick-leg left dancing"></div>
+                            <div class="stick-leg right dancing"></div>
+                        </div>
+                    `;
+                    
+                    container.appendChild(stickFigure);
+                }
+            }
+            
+            // 在页面加载完成后调用
+            createStickFigures();
+        });
+    </script>
+</body>
+</html>
